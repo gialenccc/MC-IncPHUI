@@ -1,0 +1,22 @@
+{
+  "complete_journey": {
+    "name": "transactions.rds",
+    "sha256": "1fa0700033f1e5d9bb6b09e2be063d8d68474d346e95c50f2833e09d083e0007"
+  },
+  "online_retail_ii": {
+    "name": "online_retail_II.xlsx",
+    "sha256": "bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980"
+  },
+  "yoochoose_buys": {
+    "name": "yoochoose-buys.dat",
+    "sha256": "0c5c0f5084da2ff703c15d7d72298136e4243806adc3e29eccfa920ce3e24e23"
+  },
+  "purchases": {
+    "name": "purchases.csv",
+    "sha256": "a9e132e3dde95655a0074622bb93af0616b7c4f047e71c4ce7322e2fe6d262c1"
+  },
+  "bakery_sales": {
+    "name": "Bakery sales.csv",
+    "sha256": "af5eede55b6eb2efb6bebb0e6dd1a51568c7eb73554d2f8ad2563081025681b2"
+  }
+}
