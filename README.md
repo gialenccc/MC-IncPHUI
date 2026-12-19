@@ -11,6 +11,7 @@ Reference implementation for *Mining Periodic High-Utility Itemsets from Distrib
   - `vertical_oracle.py`: Centralized exact vertical transaction-intersection verifier.
 - `scripts/`: Command-line runners for single-process streams (`run_stream.py`), multi-process IPC over OS pipes (`run_multiprocess.py`), and dataset preparation (`prepare_data.py`).
 - `data/`: Preprocessed Online Retail II 504-hour streams (`S2`, `S3`, `A21`), stream parameters (`configs.json`), and raw dataset specs (`sources.json`).
+- `results/`: Summary CSV tables for the main paper and supplementary experiments.
 - `baselines/java/`: Hour-aware Java adapters for centralized external baselines (`PHM-hour` and `HUPM_Stream-hour`).
 
 ## Quick start
