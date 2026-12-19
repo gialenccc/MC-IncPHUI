@@ -36,6 +36,10 @@ python scripts/run_multiprocess.py --stream S2 --method MC-IncPHUI --clients 4 -
 
 Each window prints one JSON line containing pattern count, deterministic SHA-256 digest of the output patterns, candidate count, client queries, uplink/downlink payload bytes, and wall-clock time. Passing `--verify` checks every window against the independent centralized oracle in `mc_incphui/vertical_oracle.py`.
 
+Notes on script options:
+- `run_stream.py --policy lazy` runs the cache-policy ablation server (no pair summaries or sibling screening, corresponding to `--rule Off`).
+- `run_multiprocess.py` runs the base MC-IncPHUI protocol without sibling screening (equivalent to `run_stream.py --rule Off`, matching Table 13).
+
 ## Datasets
 
 Three transformed 504-hour Online Retail II extracts (`S2`, `S3`, `A21`) derived from the UCI Online Retail II dataset (Chen, 2012, CC BY 4.0) are included under `data/` so the scripts can be run immediately.

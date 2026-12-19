@@ -349,6 +349,7 @@ def main():
                     {
                         "stream": args.stream,
                         "method": args.method,
+                        "rule": "Off" if mc else None,
                         "clients": args.clients,
                         "start": start,
                         "end": end,

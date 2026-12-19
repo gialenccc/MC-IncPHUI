@@ -1,6 +1,8 @@
 """Run MC-IncPHUI and baseline methods on an hourly transaction stream."""
 
 import argparse
+from dataclasses import replace
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -35,6 +37,25 @@ def load_stream_config(stream_key):
             f"Stream {stream_key} is not bundled; pass --input PATH to a prepared JSONL file."
         )
     return cfg, REPO_ROOT / "data" / cfg["file"]
+
+
+def repartition_buckets(buckets, target_clients):
+    """Deterministically map a 4-client stream to another client count."""
+    repartitioned = {}
+    for hour, by_client in buckets.items():
+        for cid, txns in by_client.items():
+            for txn in txns:
+                if target_clients == 2:
+                    new_cid = cid % 2
+                elif target_clients == 8:
+                    bit = hashlib.sha256(str(txn.tid).encode("ascii")).digest()[0] & 1
+                    new_cid = cid + 4 * bit
+                else:
+                    new_cid = hashlib.sha256(str(txn.tid).encode("ascii")).digest()[0] % target_clients
+                repartitioned.setdefault(hour, {}).setdefault(new_cid, []).append(
+                    replace(txn, client=new_cid)
+                )
+    return repartitioned
 
 
 def run_mc_or_statinc(
@@ -113,8 +134,8 @@ def parse_args():
     parser.add_argument(
         "--rule",
         choices=SCREENING_RULES,
-        default="Tight",
-        help="Sibling screening rule for MC-IncPHUI (default: Tight)",
+        default=None,
+        help="Sibling screening rule for MC-IncPHUI (default: Tight; Off when --policy lazy)",
     )
     parser.add_argument(
         "--policy",
@@ -165,6 +186,16 @@ def main():
     client_count = args.clients or cfg["clients"]
     byte_budget = (args.budget_mib * (1 << 20)) if args.budget_mib else cfg["byte_budget"]
 
+    if args.method == "MC-IncPHUI" and args.policy == "lazy":
+        if args.rule not in (None, "Off"):
+            raise SystemExit(
+                "--policy lazy runs the cache-policy ablation without pair summaries or "
+                "sibling screening; use --rule Off (or omit --rule)."
+            )
+        effective_rule = "Off"
+    else:
+        effective_rule = args.rule or "Tight"
+
     c_raw = dict(cfg["constraints"])
     if args.min_utility is not None:
         c_raw["min_utility"] = args.min_utility
@@ -176,7 +207,10 @@ def main():
         c_raw["max_average"] = math.inf
     constraints = Constraints(**c_raw)
 
-    buckets = read_buckets(input_path, client_count)
+    read_clients = max(cfg["clients"], client_count)
+    buckets = read_buckets(input_path, read_clients)
+    if client_count != cfg["clients"]:
+        buckets = repartition_buckets(buckets, client_count)
     exact_hours = load_hourly_transactions(input_path, constraints.max_length) if args.verify else None
 
     out_fp = args.output.open("w", encoding="utf-8") if args.output else None
@@ -213,7 +247,7 @@ def main():
                 period_cache=cfg["period_cache"],
                 candidate_limit=cfg["candidate_limit"],
                 query_batch_size=cfg["query_batch_size"],
-                rule=args.rule,
+                rule=effective_rule,
                 policy=args.policy,
             )
 
@@ -233,7 +267,7 @@ def main():
             record = {
                 "stream": args.stream,
                 "method": args.method,
-                "rule": args.rule if args.method == "MC-IncPHUI" else None,
+                "rule": effective_rule if args.method == "MC-IncPHUI" else None,
                 "policy": args.policy if args.method == "MC-IncPHUI" else None,
                 "start": start,
                 "end": end,

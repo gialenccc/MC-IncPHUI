@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 import json
+import math
 from pathlib import Path
 
 from mc_incphui.io import pattern_digest
@@ -42,7 +43,7 @@ def mine_window_exact(hours, end, width, constraints):
         if max_p > constraints.max_period:
             return None
         inner = gaps[1:-1]
-        min_p = min(inner) if inner else 0
+        min_p = min(inner) if inner else math.inf
         avg_p = width / (len(positions) + 1)
         if min_p < constraints.min_period:
             return None

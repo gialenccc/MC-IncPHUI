@@ -7,6 +7,8 @@ This directory contains the hour-aware benchmark harness (`Benchmark.java`) and 
 
 Upstream third-party source files are not bundled in this repository.
 
+Note: `Benchmark.java` and upstream SPMF `AlgoPHM` store utilities and thresholds as 32-bit Java `int` values, matching the Table S12 Bakery Sales and Yoochoose Buys benchmarks. The micro-GBP scaled Online Retail II streams (`S2`, `S3`, `A21`) have thresholds above `Integer.MAX_VALUE` and are not direct inputs to this Java harness.
+
 ## Build
 
 1. Obtain the required upstream Java files:

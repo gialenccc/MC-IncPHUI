@@ -59,7 +59,7 @@ def write_segment(baskets, anchor_iso, out_path, hours=504, clients=4, seed=0):
     code_to_id = {code: idx + 1 for idx, code in enumerate(item_codes)}
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    with out_path.open("w", encoding="utf-8", newline="\n") as out:
+    with out_path.open("w", encoding="utf-8", newline="\r\n") as out:
         for entry in chosen:
             batch = int((entry["last"] - anchor).total_seconds() // 3600) + 1
             cid = assign_client(entry["group"], clients=clients, seed=seed)
