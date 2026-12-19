@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.class
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.idea/
+.vscode/
+.DS_Store
+baselines/java/upstream/
+baselines/java/build/
+results/
+raw_data/
+prepared_data/
